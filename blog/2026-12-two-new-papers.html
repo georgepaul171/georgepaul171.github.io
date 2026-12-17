@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two new papers on when variational Bayes goes wrong · George Paul</title>
+    <meta name="description" content="December 2026 update: two new papers on mean-field variational Bayes, for spike-and-slab regression and for the horseshoe prior." />
+    <meta name="author" content="George Paul" />
+    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/site.css?v=2026-11-06" />
+    <script>try { var t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="site-name" href="../index.html">George Paul</a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="../index.html">Home</a>
+                <a href="../research.html">Research</a>
+                <a href="../experience.html">Experience</a>
+                <a href="../academic.html">Academic</a>
+                <a href="../blog.html" aria-current="page">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+            <button class="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <article class="post">
+            <span class="entry-date">December 2026</span>
+            <h1>Two new papers on when variational Bayes goes wrong</h1>
+
+            <p>Most of my spare time this month went into finishing two papers. Both are about mean-field variational Bayes, the fast approximation that many people use in place of exact Bayesian computation, and both ask the same question: when the approximation goes wrong, where exactly does the problem come from? The answer turns out to matter, because it decides which fixes can work and which cannot.</p>
+
+            <h2>Variance deflation and inclusion uncertainty in spike-and-slab variational Bayes</h2>
+            <p>Spike-and-slab priors are a standard tool for sparse regression, where only a few of many predictors really matter. Mean-field variational Bayes makes them fast, but its credible intervals are known to be too narrow when predictors are correlated. The usual explanation is that a factorised approximation ignores the correlation between coefficients, and so understates their variance.</p>
+            <p>The paper shows that this is only half the story. When two predictors are strongly correlated and the data cannot clearly tell them apart, the exact posterior is genuinely unsure <em>which</em> of them carries the effect. The variational approximation cannot represent that: its inclusion probabilities saturate at zero or one, so it commits to a single model, and the uncertainty about that choice disappears from every interval it reports. I call these the variance-deflation channel and the inclusion channel. The common corrections, such as linear response and the variational bootstrap, repair only the first.</p>
+            <p>The paper explains when the second channel matters, using a predictor's partial signal relative to a threshold set by the prior, and gives a diagnostic computed from the data and the variational output alone. It also gives a post-hoc correction that repairs much of both channels at about the cost of a single fit. In a confirmatory study on two real designs, the correction was the most faithful variational method in all eight settings. In a genetic fine-mapping example it recovers a causal variant that standard variational Bayes excludes with certainty.</p>
+
+            <h2>Mean-field variational Bayes for the horseshoe</h2>
+            <p>The second paper is more theoretical, and closer to the shrinkage priors I worked on in the <a href="../research.html#aeh">Adaptive Elastic Horseshoe</a> paper. The horseshoe is one of the most widely used sparsity priors, and its exact posterior is known to be optimal in a precise sense in the sparse normal means model. Variational Bayes is a common way to compute with it, but as far as I know there was no theory for how well the variational version performs.</p>
+            <p>The main result is that the answer depends on <em>where you end up</em>, not on the approximation itself. The coordinate-ascent algorithm used to fit the model can settle at one or three fixed points for each observation. Started from the data, it shrinks too little and its error grows with the dimension; started near zero, it wipes out every signal below a threshold. The global optimum of the variational objective, however, is asymptotically minimax with the exact constant, just like the exact posterior mean, and its posterior contracts at the optimal rate. The practical fix is simple: run the algorithm from both starting points and keep the better fit, at about twice the cost.</p>
+            <p>Part of the proof is computer-assisted, using interval arithmetic to certify one step rigorously. That was new to me, and one of the more satisfying parts of the project.</p>
+
+            <h2>What connects them</h2>
+            <p>In both papers, the variational approximation is less to blame than it first appears. In the spike-and-slab case the loss comes from the approximation committing to one model; in the horseshoe case it comes from the optimisation path rather than the variational family. Once you know which part fails, the fix becomes clear and often cheap. I'll share more as the papers move through review.</p>
+
+            <div class="post-footer">
+                <a href="../blog.html">&larr; All posts</a>
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <span>&copy; 2026 George Paul</span>
+            <span class="footer-links">
+                <a href="mailto:georgepaul.data@gmail.com">Email</a>
+                <a href="https://www.linkedin.com/in/george-paul-9a08511b0" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://github.com/georgepaul171" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="../assets/cv.pdf" download="George_Paul_CV.pdf">CV</a>
+            </span>
+        </div>
+    </footer>
+
+    <script src="../assets/js/site.js"></script>
+</body>
+</html>
