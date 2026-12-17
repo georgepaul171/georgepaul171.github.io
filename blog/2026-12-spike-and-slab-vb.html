@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why variational Bayes is overconfident with correlated predictors · George Paul</title>
+    <meta name="description" content="December 2026 update: a new paper on why spike-and-slab variational Bayes gives intervals that are too narrow, and how to fix it." />
+    <meta name="author" content="George Paul" />
+    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/css/site.css?v=2026-11-06" />
+    <script>try { var t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="site-name" href="../index.html">George Paul</a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="../index.html">Home</a>
+                <a href="../research.html">Research</a>
+                <a href="../experience.html">Experience</a>
+                <a href="../academic.html">Academic</a>
+                <a href="../blog.html" aria-current="page">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+            <button class="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <article class="post">
+            <span class="entry-date">December 2026</span>
+            <h1>Why variational Bayes is overconfident with correlated predictors</h1>
+
+            <p>Most of my spare time this month went into finishing a new paper. It is about mean-field variational Bayes, the fast approximation that many people use in place of exact Bayesian computation, and it asks a simple question: when the approximation gets the uncertainty wrong, where exactly does the problem come from? The answer turns out to matter, because it decides which fixes can work and which cannot.</p>
+
+            <h2>Two reasons for overconfidence, not one</h2>
+            <p>Spike-and-slab priors are a standard tool for sparse regression, where only a few of many predictors really matter. Mean-field variational Bayes makes them fast, but its credible intervals are known to be too narrow when predictors are correlated. The usual explanation is that a factorised approximation ignores the correlation between coefficients, and so understates their variance.</p>
+            <p>The paper shows that this is only half the story. When two predictors are strongly correlated and the data cannot clearly tell them apart, the exact posterior is genuinely unsure <em>which</em> of them carries the effect. The variational approximation cannot represent that: its inclusion probabilities saturate at zero or one, so it commits to a single model, and the uncertainty about that choice disappears from every interval it reports. I call these the variance-deflation channel and the inclusion channel.</p>
+
+            <h2>Why the usual fixes fall short</h2>
+            <p>The common corrections, such as linear response and the variational bootstrap, adjust the variational solution around the model it has already chosen. That repairs the first channel but cannot touch the second: to recover the uncertainty about which predictor is in the model, you have to look at the other models. The paper shows when this second channel matters, using a predictor's partial signal relative to a threshold set by the prior.</p>
+
+            <h2>A diagnostic and a cheap correction</h2>
+            <p>The paper gives a diagnostic, computed from the data and the variational output alone, that tells you how far to trust the intervals. It also gives a post-hoc correction that repairs much of both channels at about the cost of a single fit, with no refitting and no Markov chain Monte Carlo. In a confirmatory study on two real designs, the correction was the most faithful variational method in all eight settings. My favourite result is a genetic fine-mapping example, where it recovers a causal variant that standard variational Bayes excludes with certainty.</p>
+            <p>I'll share more as the paper moves through review.</p>
+
+            <div class="post-footer">
+                <a href="../blog.html">&larr; All posts</a>
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <span>&copy; 2026 George Paul</span>
+            <span class="footer-links">
+                <a href="mailto:georgepaul.data@gmail.com">Email</a>
+                <a href="https://www.linkedin.com/in/george-paul-9a08511b0" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://github.com/georgepaul171" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="../assets/cv.pdf" download="George_Paul_CV.pdf">CV</a>
+            </span>
+        </div>
+    </footer>
+
+    <script src="../assets/js/site.js"></script>
+</body>
+</html>
